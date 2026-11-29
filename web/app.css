@@ -29,15 +29,21 @@
   --metal-ink: #ffffff;
   --metal-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.18), 0 10px 22px -8px rgba(0,0,0,.38);
 
-  --glass: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.54));
-  --glass-strong: linear-gradient(180deg, rgba(255,255,255,.92), rgba(248,248,250,.82));
+  /* Liquid Glass (functional layer only). Flat fills, not gradients: the sheen is
+     a separate layer so refraction.js can swap just the tint while bending. */
+  --glass: rgba(252, 252, 254, .72);
+  --glass-strong: rgba(252, 252, 254, .92);
+  --glass-thick: rgba(252, 252, 254, .96);   /* no backdrop-filter / reduced transparency */
+  --glass-refract: rgba(252, 252, 254, .42); /* lighter while bending, so the bend shows */
+  --glass-sheen: .30;
   --glass-inset: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
   --glass-line: rgba(20, 22, 28, .07);
-  --glass-hi: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(20,22,28,.03);
-  --glass-shadow: 0 1px 2px rgba(20,22,28,.06), 0 14px 36px -10px rgba(20,22,28,.18);
-  --rim: linear-gradient(150deg, rgba(255,255,255,1), rgba(255,255,255,.25) 32%, rgba(255,255,255,0) 58%, rgba(255,255,255,.75));
+  --glass-hi: inset 0 .5px 0 rgba(255,255,255,.85), inset 0 0 0 .5px rgba(255,255,255,.35);
+  --glass-shadow: 0 1px 3px rgba(20,22,28,.06), 0 8px 26px rgba(20,22,28,.10);
+  --rim-1: rgba(255,255,255,.90); --rim-2: rgba(255,255,255,.16); --rim-3: rgba(255,255,255,.55);
+  --rim: linear-gradient(135deg, var(--rim-1) 0%, var(--rim-2) 45%, var(--rim-3) 100%);
   --spec: rgba(255,255,255,.55);
-  --blur: blur(30px) saturate(180%);
+  --blur: saturate(180%) blur(28px);
 
   --cube-off: rgba(20, 22, 28, .12);
   --cube-core: linear-gradient(145deg, #55555a, #111113);
@@ -81,13 +87,17 @@
     --metal: linear-gradient(180deg, #ffffff 0%, #e8e8ec 46%, #c3c3c9 100%);
     --metal-ink: #0b0b0c;
     --metal-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.6), 0 10px 28px -10px rgba(255,255,255,.22);
-    --glass: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03));
-    --glass-strong: linear-gradient(180deg, rgba(44,44,48,.84), rgba(22,22,25,.8));
+    --glass: rgba(38, 38, 43, .72);
+    --glass-strong: rgba(34, 34, 38, .88);
+    --glass-thick: rgba(32, 32, 36, .96);
+    --glass-refract: rgba(30, 30, 34, .48);
+    --glass-sheen: .15;
     --glass-inset: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
     --glass-line: rgba(255,255,255,.075);
-    --glass-hi: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03);
-    --glass-shadow: 0 1px 2px rgba(0,0,0,.45), 0 18px 44px -12px rgba(0,0,0,.7);
-    --rim: linear-gradient(150deg, rgba(255,255,255,.5), rgba(255,255,255,.07) 32%, rgba(255,255,255,0) 58%, rgba(255,255,255,.2));
+    --glass-hi: inset 0 .5px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08);
+    --glass-shadow: 0 1px 3px rgba(0,0,0,.4), 0 10px 34px rgba(0,0,0,.55);
+    --rim-1: rgba(255,255,255,.42); --rim-2: rgba(255,255,255,.06); --rim-3: rgba(255,255,255,.20);
+    --rim: linear-gradient(135deg, var(--rim-1) 0%, var(--rim-2) 45%, var(--rim-3) 100%);
     --spec: rgba(255,255,255,.10);
     --cube-off: rgba(255,255,255,.11);
     --cube-core: linear-gradient(145deg, #ffffff, #b9b9bf);
@@ -109,13 +119,17 @@
   --metal: linear-gradient(180deg, #ffffff 0%, #e8e8ec 46%, #c3c3c9 100%);
   --metal-ink: #0b0b0c;
   --metal-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.6), 0 10px 28px -10px rgba(255,255,255,.22);
-  --glass: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03));
-  --glass-strong: linear-gradient(180deg, rgba(44,44,48,.84), rgba(22,22,25,.8));
+  --glass: rgba(38, 38, 43, .72);
+  --glass-strong: rgba(34, 34, 38, .88);
+  --glass-thick: rgba(32, 32, 36, .96);
+  --glass-refract: rgba(30, 30, 34, .48);
+  --glass-sheen: .15;
   --glass-inset: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
   --glass-line: rgba(255,255,255,.075);
-  --glass-hi: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03);
-  --glass-shadow: 0 1px 2px rgba(0,0,0,.45), 0 18px 44px -12px rgba(0,0,0,.7);
-  --rim: linear-gradient(150deg, rgba(255,255,255,.5), rgba(255,255,255,.07) 32%, rgba(255,255,255,0) 58%, rgba(255,255,255,.2));
+  --glass-hi: inset 0 .5px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08);
+  --glass-shadow: 0 1px 3px rgba(0,0,0,.4), 0 10px 34px rgba(0,0,0,.55);
+  --rim-1: rgba(255,255,255,.42); --rim-2: rgba(255,255,255,.06); --rim-3: rgba(255,255,255,.20);
+  --rim: linear-gradient(135deg, var(--rim-1) 0%, var(--rim-2) 45%, var(--rim-3) 100%);
   --spec: rgba(255,255,255,.10);
   --cube-off: rgba(255,255,255,.11);
   --cube-core: linear-gradient(145deg, #ffffff, #b9b9bf);
@@ -149,40 +163,61 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
 .display-sm { font: 400 clamp(32px, 4vw, 44px)/1.04 var(--font-display); letter-spacing: -0.02em; }
 
 /* ─── Liquid glass ─────────────────────────────────────────────────────── */
-/* Tier 1: floating layers. They blur and saturate what scrolls under them. */
-.topbar, .composer, .rail, .auth-card, .device-opt, .suggest button, .pop, .approval {
-  background: var(--glass);
+/* Liquid Glass lives ONLY in the functional layer: bars, sheets, menus, the
+   composer. Content cards stay opaque — frosting content is the single most
+   common way "Apple-style" work goes wrong (Apple HIG, Materials). */
+.topbar, .composer, .rail, .pop {
+  background-color: var(--glass);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   box-shadow: var(--glass-hi), var(--glass-shadow);
 }
+/* Text-heavy glass keeps its full tint even while refracting, so labels stay legible. */
 .modal, .palette, .toast {
-  background: var(--glass-strong);
+  background-color: var(--glass-strong);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   box-shadow: var(--glass-hi), var(--glass-shadow);
 }
-/* Tier 2: glass set into a surface (no extra blur, just the material). */
+/* Content layer: opaque surfaces and real shadows, never glass. */
+.auth-card, .device-opt, .suggest button, .approval {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-shadow);
+}
+/* Small fills set into a surface. Not glass: no backdrop-filter, no rim. */
 .card, .vital, .pill, .seg, .btn-quiet, .code-copy, .radio, .badge, .presence-label, .msg--user .bubble, .key-list code, .mic, .send:disabled, .invite-code {
   background: var(--glass-inset);
   border: 1px solid var(--glass-line);
   box-shadow: var(--glass-hi);
 }
-/* The specular rim: a light-catching edge, brighter where light hits. */
-.topbar, .composer, .rail, .auth-card, .device-opt, .suggest button, .modal, .pop, .palette, .approval { position: relative; isolation: isolate; }
-.topbar::before, .composer::before, .rail::before, .auth-card::before, .device-opt::before, .suggest button::before,
-.modal::before, .pop::before, .palette::before, .approval::before {
+.topbar, .composer, .rail, .modal, .pop, .palette { position: relative; isolation: isolate; }
+/* The sheen: bent light across the surface. Without it glass reads as plain
+   transparency, which is the glassmorphism tell. */
+.topbar::after, .composer::after, .rail::after, .modal::after, .pop::after, .palette::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,var(--glass-sheen)) 0%,
+    rgba(255,255,255,calc(var(--glass-sheen) * .2)) 34%, transparent 62%);
+}
+/* The rim: a 1px gradient edge, brightest upper-left, faint along the sides,
+   brighter again lower-right. A uniform white border reads as a sticker. */
+.topbar::before, .composer::before, .rail::before, .modal::before, .pop::before, .palette::before {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
   background: var(--rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+/* While refraction.js bends the backdrop, drop the tint so the bend shows. */
+.is-refracting { background-color: var(--glass-refract) !important; }
+.modal.is-refracting, .palette.is-refracting, .pop.is-refracting, .rail.is-refracting { background-color: var(--glass-strong) !important; }
 /* Light that follows the pointer across glass (desktop only). */
 @media (hover: hover) {
-  .lit, .suggest button.lit { background-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, -60%), var(--spec), transparent 62%), var(--glass); }
+  .lit { background-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, -60%), var(--spec), transparent 62%); }
 }
+/* Missing backdrop-filter support is a different problem from the user's
+   reduced-transparency setting; both need their own opaque fallback. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar, .composer, .rail, .auth-card, .device-opt, .suggest button, .pop, .approval, .modal, .palette, .toast { background: var(--surface); }
+  .topbar, .composer, .rail, .pop, .modal, .palette, .toast { background-color: var(--glass-thick); }
 }
 
 /* ─── Buttons ──────────────────────────────────────────────────────────── */
@@ -343,6 +378,15 @@ html:not([data-layout="desktop"]) .only-desktop { display: none !important; }
 html[data-layout="desktop"] .not-desktop { display: none !important; }
 
 /* ─── Thread ───────────────────────────────────────────────────────────── */
+/* Scroll edge: content dissolves as it passes beneath the top bar, rather than
+   stopping dead at it (Apple HIG, Layout). Sits above the thread, below the bar. */
+.main::before {
+  content: ""; position: absolute; z-index: 4; left: 0; right: 0;
+  top: calc(var(--top-h) - 16px); height: 30px; pointer-events: none;
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent);
+}
 .thread { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; scrollbar-gutter: stable; }
 .thread-inner { max-width: 780px; margin: 0 auto; padding: calc(var(--top-h) + 12px) var(--s5) calc(var(--composer-h, 110px) + var(--s4)); display: grid; gap: var(--s5); min-height: 100%; align-content: start; }
 html[data-layout="tablet"] .thread-inner { max-width: 700px; }
@@ -653,5 +697,9 @@ html[data-layout="phone"] .modal .sheet-grip::after { content: ""; position: abs
   @keyframes fade { from { opacity: 0; } }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .topbar, .composer, .rail, .auth-card, .device-opt, .suggest button, .pop, .approval, .modal, .palette, .toast { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar, .composer, .rail, .pop, .modal, .palette, .toast {
+    background-color: var(--glass-thick); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .topbar::after, .composer::after, .rail::after, .modal::after, .pop::after, .palette::after { display: none; }
+  .main::before { display: none; }
 }

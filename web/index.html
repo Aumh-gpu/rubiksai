@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/app.css">
+<script src="/refraction.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -141,7 +142,7 @@
   </aside>
 
   <section class="main">
-    <header class="topbar">
+    <header class="topbar" data-refract>
       <button class="icon-btn only-phone" data-action="open-sessions" aria-label="Chats"><svg><use href="#i-history"/></svg></button>
       <button class="brand" data-action="open-activity" aria-label="Live activity">
         <span class="cube cube--sm" data-cube id="presence" aria-hidden="true"></span>
@@ -161,7 +162,7 @@
     </div>
 
     <footer class="composer-wrap">
-      <form class="composer lit" id="composer">
+      <form class="composer lit" id="composer" data-refract>
         <textarea id="input" rows="1" placeholder="Ask Rubiks to do something…" enterkeyhint="send" aria-label="Message" autocomplete="off"></textarea>
         <button type="button" class="icon-btn mic" id="mic" aria-label="Speak" hidden><svg><use href="#i-mic"/></svg></button>
         <button type="submit" class="send" id="send" aria-label="Send" disabled><svg><use href="#i-send"/></svg></button>
