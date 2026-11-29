@@ -955,7 +955,11 @@
   // are actually shown. Keeps startup cheap on a phone.
   function refract(el) {
     if (!el || el.hasAttribute('data-refract')) return;
-    el.setAttribute('data-refract', '');
+    el.classList.add('glass-clear');          // bend a sharp picture, not a blurred one
+    el.setAttribute('data-refract', '1.4');   // strength: how far the rim pulls content in
+    el.setAttribute('data-refract-bezel', '22');
+    el.setAttribute('data-refract-blur', '0');
+    el.setAttribute('data-refract-dispersion', '0.1'); // light scattering at the edge
     window.LiquidGlassRefraction?.refresh();
   }
 
@@ -1020,7 +1024,11 @@
     const pop = document.createElement('div');
     pop.className = 'pop';
     pop.setAttribute('role', 'menu');
-    pop.setAttribute('data-refract', '');
+    pop.classList.add('glass-clear');
+    pop.setAttribute('data-refract', '1.3');
+    pop.setAttribute('data-refract-bezel', '16');
+    pop.setAttribute('data-refract-blur', '0');
+    pop.setAttribute('data-refract-dispersion', '0.1');
     build(pop);
     $('#layer').append(pop);
     const r = anchor.getBoundingClientRect();

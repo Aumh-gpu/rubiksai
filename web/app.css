@@ -31,11 +31,14 @@
 
   /* Liquid Glass (functional layer only). Flat fills, not gradients: the sheen is
      a separate layer so refraction.js can swap just the tint while bending. */
-  --glass: rgba(252, 252, 254, .72);
-  --glass-strong: rgba(252, 252, 254, .92);
+  /* Clear glass: you read straight through it. No blur — what tells you it is
+     glass is the bend at the rim, the sheen and the light scattering. */
+  --glass: rgba(255, 255, 255, .14);
+  --glass-refract: rgba(255, 255, 255, .10);
+  --blur-clear: saturate(180%) contrast(104%) blur(0px);
+  --glass-strong: rgba(252, 252, 254, .80);  /* text-heavy: menus, sheets, settings */
   --glass-thick: rgba(252, 252, 254, .96);   /* no backdrop-filter / reduced transparency */
-  --glass-refract: rgba(252, 252, 254, .42); /* lighter while bending, so the bend shows */
-  --glass-sheen: .30;
+  --glass-sheen: .34;
   --glass-inset: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
   --glass-line: rgba(20, 22, 28, .07);
   --glass-hi: inset 0 .5px 0 rgba(255,255,255,.85), inset 0 0 0 .5px rgba(255,255,255,.35);
@@ -87,11 +90,12 @@
     --metal: linear-gradient(180deg, #ffffff 0%, #e8e8ec 46%, #c3c3c9 100%);
     --metal-ink: #0b0b0c;
     --metal-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.6), 0 10px 28px -10px rgba(255,255,255,.22);
-    --glass: rgba(38, 38, 43, .72);
-    --glass-strong: rgba(34, 34, 38, .88);
+    --glass: rgba(255, 255, 255, .07);
+    --glass-refract: rgba(255, 255, 255, .05);
+    --blur-clear: saturate(180%) contrast(104%) blur(0px);
+    --glass-strong: rgba(34, 34, 38, .80);
     --glass-thick: rgba(32, 32, 36, .96);
-    --glass-refract: rgba(30, 30, 34, .48);
-    --glass-sheen: .15;
+    --glass-sheen: .18;
     --glass-inset: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
     --glass-line: rgba(255,255,255,.075);
     --glass-hi: inset 0 .5px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08);
@@ -119,11 +123,12 @@
   --metal: linear-gradient(180deg, #ffffff 0%, #e8e8ec 46%, #c3c3c9 100%);
   --metal-ink: #0b0b0c;
   --metal-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.6), 0 10px 28px -10px rgba(255,255,255,.22);
-  --glass: rgba(38, 38, 43, .72);
-  --glass-strong: rgba(34, 34, 38, .88);
+  --glass: rgba(255, 255, 255, .07);
+  --glass-refract: rgba(255, 255, 255, .05);
+  --blur-clear: saturate(180%) contrast(104%) blur(0px);
+  --glass-strong: rgba(34, 34, 38, .80);
   --glass-thick: rgba(32, 32, 36, .96);
-  --glass-refract: rgba(30, 30, 34, .48);
-  --glass-sheen: .15;
+  --glass-sheen: .18;
   --glass-inset: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
   --glass-line: rgba(255,255,255,.075);
   --glass-hi: inset 0 .5px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08);
@@ -168,7 +173,7 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
    common way "Apple-style" work goes wrong (Apple HIG, Materials). */
 .topbar, .composer, .rail, .pop {
   background-color: var(--glass);
-  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur-clear); backdrop-filter: var(--blur-clear);
   border: 1px solid var(--glass-line);
   box-shadow: var(--glass-hi), var(--glass-shadow);
 }
@@ -209,7 +214,8 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
 }
 /* While refraction.js bends the backdrop, drop the tint so the bend shows. */
 .is-refracting { background-color: var(--glass-refract) !important; }
-.modal.is-refracting, .palette.is-refracting, .pop.is-refracting, .rail.is-refracting { background-color: var(--glass-strong) !important; }
+/* Dense text (settings, command palette) keeps a readable tint while bending. */
+.modal.is-refracting, .palette.is-refracting { background-color: var(--glass-strong) !important; }
 /* Light that follows the pointer across glass (desktop only). */
 @media (hover: hover) {
   .lit { background-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, -60%), var(--spec), transparent 62%); }
