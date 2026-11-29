@@ -1,5 +1,5 @@
 /* Rubiks service worker: network-first app shell, never caches the API. */
-const VERSION = 'rubiks-v6.3.0';
+const VERSION = 'rubiks-v6.3.1';
 const SHELL = ['/', '/app.css', '/app.js', '/refraction.js', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

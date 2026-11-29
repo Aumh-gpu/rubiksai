@@ -159,8 +159,6 @@
     if (mb) mb.setAttribute('href', '#i-' + MODES[S.mode || 'desktop'].icon);
     setupMic();
     pollVitals();
-    // On desktop the rails are always on screen, so they can refract right away.
-    if (S.layout === 'desktop') { refract($('#sessions')); refract($('#activity')); }
   }
   let rz;
   addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (!$('#screen-app').hidden) applyLayout(); }); });
@@ -951,24 +949,11 @@
   }
 
   /* ─── Sheets & drawers ─────────────────────────────────────────────── */
-  // Refraction maps are built per pixel, so large panels only get one once they
-  // are actually shown. Keeps startup cheap on a phone.
-  function refract(el) {
-    if (!el || el.hasAttribute('data-refract')) return;
-    el.classList.add('glass-clear');          // bend a sharp picture, not a blurred one
-    el.setAttribute('data-refract', '1.4');   // strength: how far the rim pulls content in
-    el.setAttribute('data-refract-bezel', '22');
-    el.setAttribute('data-refract-blur', '0');
-    el.setAttribute('data-refract-dispersion', '0.1'); // light scattering at the edge
-    window.LiquidGlassRefraction?.refresh();
-  }
-
   function openSheet(id) {
     const el = $('#' + id);
     closeSheets(true, id);
     el.style.setProperty('--drag', '0px');
     el.classList.add('open');
-    refract(el);
     $('#scrim').classList.add('on');
     if (id === 'activity') pollVitals();
   }
@@ -1024,11 +1009,6 @@
     const pop = document.createElement('div');
     pop.className = 'pop';
     pop.setAttribute('role', 'menu');
-    pop.classList.add('glass-clear');
-    pop.setAttribute('data-refract', '1.3');
-    pop.setAttribute('data-refract-bezel', '16');
-    pop.setAttribute('data-refract-blur', '0');
-    pop.setAttribute('data-refract-dispersion', '0.1');
     build(pop);
     $('#layer').append(pop);
     const r = anchor.getBoundingClientRect();
@@ -1042,7 +1022,6 @@
     pop.style.transformOrigin = `${r.left + r.width / 2 - left}px ${oy}`;
     anchor.setAttribute('aria-expanded', 'true');
     popAnchor = anchor;
-    window.LiquidGlassRefraction?.refresh();
     requestAnimationFrame(() => pop.classList.add('open'));
     setTimeout(() => pop.querySelector('[role="menuitemradio"][aria-checked="true"], [role="menuitem"], [role="menuitemradio"]')?.focus({ preventScroll: true }), 30);
   }
@@ -1107,7 +1086,7 @@
     closeModal(true);
     const wrap = document.createElement('div');
     wrap.className = 'modal-wrap';
-    wrap.innerHTML = `<div class="modal-scrim"></div><div class="modal" role="dialog" aria-modal="true" data-refract aria-label="${esc(title)}">
+    wrap.innerHTML = `<div class="modal-scrim"></div><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="sheet-grip" aria-hidden="true"></div>
       <div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Close">${icon('x')}</button></div>
       <div class="modal-body"></div></div>`;
@@ -1120,7 +1099,6 @@
     draggable(m, [$('.sheet-grip', m), $('.modal-head', m)], close);
     modal = { wrap, onClose, prevFocus: document.activeElement };
     m.tabIndex = -1;
-    window.LiquidGlassRefraction?.refresh();
     requestAnimationFrame(() => { wrap.classList.add('open'); setTimeout(() => m.focus({ preventScroll: true }), 40); });
     return { close, el: m };
   }

@@ -171,18 +171,20 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
 /* Liquid Glass lives ONLY in the functional layer: bars, sheets, menus, the
    composer. Content cards stay opaque — frosting content is the single most
    common way "Apple-style" work goes wrong (Apple HIG, Materials). */
-.topbar, .composer, .rail, .pop {
+/* Clear glass on the two bars only: the top bar and the chat bar. */
+.topbar, .composer {
   background-color: var(--glass);
   -webkit-backdrop-filter: var(--blur-clear); backdrop-filter: var(--blur-clear);
   border: 1px solid var(--glass-line);
   box-shadow: var(--glass-hi), var(--glass-shadow);
 }
-/* Text-heavy glass keeps its full tint even while refracting, so labels stay legible. */
-.modal, .palette, .toast {
-  background-color: var(--glass-strong);
-  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  border: 1px solid var(--glass-line);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
+/* Everything that carries text — sheets, menus, settings, the palette — is
+   solid, so nothing behind it bleeds through and it stays readable. */
+.rail, .pop, .modal, .palette, .toast {
+  background-color: var(--surface);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-shadow);
 }
 /* Content layer: opaque surfaces and real shadows, never glass. */
 .auth-card, .device-opt, .suggest button, .approval {
@@ -199,14 +201,14 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
 .topbar, .composer, .rail, .modal, .pop, .palette { position: relative; isolation: isolate; }
 /* The sheen: bent light across the surface. Without it glass reads as plain
    transparency, which is the glassmorphism tell. */
-.topbar::after, .composer::after, .rail::after, .modal::after, .pop::after, .palette::after {
+.topbar::after, .composer::after {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,var(--glass-sheen)) 0%,
     rgba(255,255,255,calc(var(--glass-sheen) * .2)) 34%, transparent 62%);
 }
 /* The rim: a 1px gradient edge, brightest upper-left, faint along the sides,
    brighter again lower-right. A uniform white border reads as a sticker. */
-.topbar::before, .composer::before, .rail::before, .modal::before, .pop::before, .palette::before {
+.topbar::before, .composer::before {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
   background: var(--rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -214,8 +216,6 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
 }
 /* While refraction.js bends the backdrop, drop the tint so the bend shows. */
 .is-refracting { background-color: var(--glass-refract) !important; }
-/* Dense text (settings, command palette) keeps a readable tint while bending. */
-.modal.is-refracting, .palette.is-refracting { background-color: var(--glass-strong) !important; }
 /* Light that follows the pointer across glass (desktop only). */
 @media (hover: hover) {
   .lit { background-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, -60%), var(--spec), transparent 62%); }
@@ -566,12 +566,12 @@ html[data-layout="desktop"] .rail-right > * { width: 340px; }
 
 /* ─── Tablet: activity is a floating glass drawer ──────────────────────── */
 html[data-layout="tablet"] .rail-right { position: fixed; z-index: 30; top: 10px; right: 10px; bottom: 10px; width: min(380px, calc(100vw - 20px));
-  background: var(--glass-strong); padding-top: env(safe-area-inset-top); transform: translateX(110%); transition: transform var(--dur-close) var(--ease-in); }
+  background: var(--surface); padding-top: env(safe-area-inset-top); transform: translateX(110%); transition: transform var(--dur-close) var(--ease-in); }
 html[data-layout="tablet"] .rail-right.open { transform: none; transition: transform var(--dur-panel) var(--spring-heavy); }
 
 /* ─── Phone: both rails become glass bottom sheets ─────────────────────── */
 html[data-layout="phone"] .sheet-able { position: fixed; z-index: 30; left: max(0px, calc(50% - 340px)); right: max(0px, calc(50% - 340px)); bottom: 0; max-height: 86dvh;
-  border-radius: 30px 30px 0 0; background: var(--glass-strong); transform: translateY(104%); transition: transform var(--dur-close) var(--ease-in); }
+  border-radius: 30px 30px 0 0; background: var(--surface); transform: translateY(104%); transition: transform var(--dur-close) var(--ease-in); }
 html[data-layout="phone"] .sheet-able.open { transform: translateY(var(--drag, 0px)); transition: transform var(--dur-panel) var(--spring-heavy); }
 html[data-layout="phone"] .sheet-able.dragging { transition: none; }
 html[data-layout="phone"] .sheet-grip { display: block; width: 100%; height: 22px; flex: none; position: relative; touch-action: none; cursor: grab; }
@@ -587,7 +587,7 @@ html[data-layout="desktop"] .scrim { display: none; }
 
 /* ─── Layer: popovers, sheets, modals, palette ─────────────────────────── */
 #layer { position: relative; z-index: 50; }
-.pop { position: fixed; z-index: 60; min-width: 240px; border-radius: 22px; padding: 6px; background: var(--glass-strong);
+.pop { position: fixed; z-index: 60; min-width: 240px; border-radius: 22px; padding: 6px; background: var(--surface);
   opacity: 0; transform: scale(.94); transition: opacity var(--dur-close) var(--ease-in), transform var(--dur-close) var(--ease-in); }
 .pop > * { position: relative; z-index: 2; }
 .pop.open { opacity: 1; transform: none; transition: opacity var(--dur-ui) var(--ease-out), transform 300ms var(--spring-snappy); }
@@ -703,9 +703,9 @@ html[data-layout="phone"] .modal .sheet-grip::after { content: ""; position: abs
   @keyframes fade { from { opacity: 0; } }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .topbar, .composer, .rail, .pop, .modal, .palette, .toast {
+  .topbar, .composer {
     background-color: var(--glass-thick); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  .topbar::after, .composer::after, .rail::after, .modal::after, .pop::after, .palette::after { display: none; }
+  .topbar::after, .composer::after { display: none; }
   .main::before { display: none; }
 }
