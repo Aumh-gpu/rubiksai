@@ -13,9 +13,13 @@ Rubiks is an AI agent that lives on your Windows PC and does real work there: fi
 
 ```powershell
 pip install -r requirements.txt
+.\autostart.bat         # start the server + phone link (safe to run twice)
 .\rubiks.bat            # chat in the terminal (starts the server for you)
-.\rubiks.bat serve --lan   # serve the app to your phone on the same Wi-Fi
 ```
+
+`autostart.bat` works from any directory, skips whichever half is already running, and writes logs to
+`%LOCALAPPDATA%\Rubiks\`. To have Rubiks start with Windows, put a shortcut to it (or a one-line
+`.vbs` that runs it hidden) in your Startup folder: `shell:startup`.
 
 Open `http://127.0.0.1:7575` on the PC. The first account you create becomes the **owner**. Add a free Gemini key in **Settings → Brain** (or `rubiks key`). Without a key, Rubiks runs in **offline mode**: quick PC commands only.
 
