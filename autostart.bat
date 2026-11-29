@@ -21,26 +21,13 @@ echo Server did not start. See "%LOGDIR%\server.log".
 exit /b 1
 
 rem ---- phone link ----
+rem rubiks_cli.py tunnel reconnects on its own and keeps the Desktop shortcut
+rem ("Rubiks phone link") pointing at whatever address is live.
 :check_tunnel
-tasklist /fi "imagename eq cloudflared.exe" | find /i "cloudflared.exe" >nul && goto :show_link
+tasklist /fi "imagename eq cloudflared.exe" | find /i "cloudflared.exe" >nul && exit /b 0
 
 rem Clear the old address first: a crashed tunnel leaves its file behind, and
 rem publishing that stale link is worse than publishing none.
 del /q "%LOGDIR%\tunnel_url.txt" 2>nul
 start "Rubiks phone link" /min cmd /c "python rubiks_cli.py tunnel > "%LOGDIR%\tunnel.log" 2>&1"
-
-rem The address changes every restart, so drop the current one on the Desktop.
-:show_link
-for /l %%i in (1,1,20) do (
-  if exist "%LOGDIR%\tunnel_url.txt" goto :write_link
-  ping -n 3 127.0.0.1 >nul
-)
-exit /b 0
-
-:write_link
-set "DESK=%USERPROFILE%\OneDrive\Desktop"
-if not exist "%DESK%" set "DESK=%USERPROFILE%\Desktop"
-set /p LINK=<"%LOGDIR%\tunnel_url.txt"
-> "%DESK%\Rubiks phone link.url" echo [InternetShortcut]
->>"%DESK%\Rubiks phone link.url" echo URL=%LINK%
 exit /b 0

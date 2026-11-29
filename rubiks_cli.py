@@ -693,9 +693,19 @@ def cmd_tunnel(_args):
     port = SERVER.rsplit(":", 1)[-1].strip("/") or "7575"
     host = named_hostname()
 
+    def desktop_dir():
+        one = os.path.join(os.path.expanduser("~"), "OneDrive", "Desktop")
+        return one if os.path.isdir(one) else os.path.join(os.path.expanduser("~"), "Desktop")
+
     def announce(url, permanent):
         with open(tunnel_file, "w", encoding="utf-8") as f:
             f.write(url)
+        # Keep the Desktop shortcut pointing at the address that is live right now.
+        try:
+            with open(os.path.join(desktop_dir(), "Rubiks phone link.url"), "w", encoding="utf-8") as f:
+                f.write(f"[InternetShortcut]\nURL={url}\n")
+        except OSError:
+            pass
         console.print(f"\n  [green]✓[/] Rubiks is live at  [bold]{url}[/]\n")
         try:
             import qrcode
@@ -716,27 +726,46 @@ def cmd_tunnel(_args):
     else:
         console.print(f"\n  [{DIM}]Opening a secure tunnel to this PC (port {port})…[/]")
         cmd = [exe, "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"]
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, encoding="utf-8", errors="replace")
-    url = ""
+    # Quick tunnels drop fairly often, and a dead tunnel means a dead phone link,
+    # so keep bringing it back until the user stops it.
+    proc = None
+    failures = 0
     try:
-        for line in proc.stdout:
-            if not url:
-                if host:
-                    # A named tunnel never prints a URL; it is live once a connection registers.
-                    if "Registered tunnel connection" in line or "Connection " in line:
-                        url = f"https://{host}"
-                        announce(url, True)
-                else:
-                    m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
-                    if m:
-                        url = m.group(0)
-                        announce(url, False)
-            elif "ERR" in line and "failed" in line.lower():
-                console.print(f"  [{DIM}]{line.strip()[:160]}[/]")
-        proc.wait()
+        while True:
+            started = time.time()
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, encoding="utf-8", errors="replace")
+            url = ""
+            for line in proc.stdout:
+                if not url:
+                    if host:
+                        # A named tunnel prints no URL; it is live once a connection registers.
+                        if "Registered tunnel connection" in line or "Connection " in line:
+                            url = f"https://{host}"
+                            announce(url, True)
+                    else:
+                        m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+                        if m:
+                            url = m.group(0)
+                            announce(url, False)
+                elif "ERR" in line and "failed" in line.lower():
+                    console.print(f"  [{DIM}]{line.strip()[:160]}[/]")
+            proc.wait()
+
+            failures = 0 if time.time() - started > 120 else failures + 1
+            if failures > 8:
+                console.print("  [red]The tunnel keeps dropping.[/] Check this PC's internet, then run rubiks tunnel again.")
+                break
+            delay = min(30, 5 * max(failures, 1))
+            try:
+                os.remove(tunnel_file)
+            except OSError:
+                pass
+            console.print(f"  [{DIM}]Tunnel dropped. Reconnecting in {delay}s… (Ctrl+C to stop)[/]")
+            time.sleep(delay)
     except KeyboardInterrupt:
-        proc.terminate()
+        if proc:
+            proc.terminate()
     finally:
         try:
             os.remove(tunnel_file)
