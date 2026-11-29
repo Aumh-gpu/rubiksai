@@ -43,7 +43,16 @@ On your phone, the quick way (same Wi-Fi): run `rubiks pair` (or Settings → Yo
 .\rubiks.bat tunnel
 ```
 
-That opens a free Cloudflare quick tunnel (no account) and prints an `https://….trycloudflare.com` address, which also appears in Settings → Your devices. Open it on your phone, sign in, then **Add to Home Screen**. It works on mobile data too. It needs `cloudflared.exe` (the command tells you where to get it), and the address changes each time the tunnel restarts. Everything still sits behind your Rubiks login, and sign-up is invite-only after the owner account.
+That opens a free Cloudflare quick tunnel (no account) and prints an `https://….trycloudflare.com` address, which also appears in Settings → Your devices and as a **Rubiks phone link** shortcut on your Desktop.
+
+**For an address that never changes**, use a domain in your Cloudflare account — once:
+
+```powershell
+cloudflared tunnel login
+.\rubiks.bat tunnel-setup rubiks.yourdomain.com
+```
+
+After that `rubiks tunnel` serves that hostname every time, so the phone app install sticks. Open it on your phone, sign in, then **Add to Home Screen**. It works on mobile data too. It needs `cloudflared.exe` (the command tells you where to get it), and the address changes each time the tunnel restarts. Everything still sits behind your Rubiks login, and sign-up is invite-only after the owner account.
 
 **Voice input:** tap the mic and speak. Chrome and Safari use their built-in recognition (you see words as you talk). Other browsers and home-screen apps record a clip, and your PC transcribes it with Gemini (Hinglish works). Replies to spoken messages are read back in your ElevenLabs voice.
 

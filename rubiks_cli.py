@@ -613,8 +613,69 @@ def find_cloudflared() -> str:
     return next((c for c in candidates if c and os.path.isfile(c)), "")
 
 
+CF_DIR = os.path.join(os.path.expanduser("~"), ".cloudflared")
+NAMED_CONFIG = os.path.join(CF_DIR, "rubiks.yml")
+
+
+def named_hostname() -> str:
+    """The permanent hostname from our named-tunnel config, if one is set up."""
+    try:
+        with open(NAMED_CONFIG, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.strip().startswith("hostname:"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+
+def cmd_tunnel_setup(args):
+    """One-time: give Rubiks a permanent address on a domain in your Cloudflare account."""
+    host = (getattr(args, "hostname", None) or "").strip().lower().lstrip("https://").strip("/")
+    exe = find_cloudflared()
+    if not exe:
+        console.print("  Cloudflare's tunnel tool isn't installed. Run [bold]rubiks tunnel[/] once; it tells you where to get it.")
+        return 1
+    if not host or host.count(".") < 1:
+        console.print('\n  Give the address you want, e.g. [bold]rubiks tunnel-setup rubiks.yourdomain.com[/]')
+        console.print(f"  [{DIM}]The domain has to be in your Cloudflare account (adding one is free).[/]\n")
+        return 2
+    if not os.path.exists(os.path.join(CF_DIR, "cert.pem")):
+        console.print("\n  First, sign in to Cloudflare once (opens your browser):")
+        console.print(f"    [bold]\"{exe}\" tunnel login[/]")
+        console.print(f"  [{DIM}]Pick the domain you want to use, then run this command again.[/]\n")
+        return 1
+
+    name = "rubiks"
+    existing = subprocess.run([exe, "tunnel", "list"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if name not in (existing.stdout or ""):
+        console.print(f"  [{DIM}]Creating the '{name}' tunnel…[/]")
+        r = subprocess.run([exe, "tunnel", "create", name], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            console.print(f"  [red]Couldn't create the tunnel:[/] {(r.stdout + r.stderr).strip()[:300]}")
+            return 1
+
+    console.print(f"  [{DIM}]Pointing {host} at it…[/]")
+    r = subprocess.run([exe, "tunnel", "route", "dns", "--overwrite-dns", name, host],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        console.print(f"  [red]Couldn't set the DNS record:[/] {(r.stdout + r.stderr).strip()[:300]}")
+        console.print(f"  [{DIM}]Is {host.split('.', 1)[-1]} in the Cloudflare account you signed in with?[/]")
+        return 1
+
+    cred = next((os.path.join(CF_DIR, f) for f in os.listdir(CF_DIR) if f.endswith(".json")), "")
+    port = SERVER.rsplit(":", 1)[-1].strip("/") or "7575"
+    with open(NAMED_CONFIG, "w", encoding="utf-8") as f:
+        f.write(f"tunnel: {name}\ncredentials-file: {cred}\n\ningress:\n"
+                f"  - hostname: {host}\n    service: http://localhost:{port}\n  - service: http_status:404\n")
+    console.print(f"\n  [green]✓[/] Permanent address set up:  [bold]https://{host}[/]")
+    console.print("  From now on [bold]rubiks tunnel[/] uses it, and it never changes.")
+    console.print(f"  [{DIM}]Restart Rubiks (or run rubiks tunnel) to switch over.[/]\n")
+    return 0
+
+
 def cmd_tunnel(_args):
-    """Gives Rubiks a private https:// address through a free Cloudflare quick tunnel."""
+    """Gives Rubiks an https:// address: the permanent one if set up, else a free quick tunnel."""
     import re
 
     exe = find_cloudflared()
@@ -630,30 +691,47 @@ def cmd_tunnel(_args):
 
     tunnel_file = os.path.join(DATA_DIR, "tunnel_url.txt")
     port = SERVER.rsplit(":", 1)[-1].strip("/") or "7575"
-    console.print(f"\n  [{DIM}]Opening a secure tunnel to this PC (port {port})…[/]")
-    proc = subprocess.Popen([exe, "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    host = named_hostname()
+
+    def announce(url, permanent):
+        with open(tunnel_file, "w", encoding="utf-8") as f:
+            f.write(url)
+        console.print(f"\n  [green]✓[/] Rubiks is live at  [bold]{url}[/]\n")
+        try:
+            import qrcode
+
+            qr = qrcode.QRCode(border=1)
+            qr.add_data(url)
+            qr.print_ascii(invert=True)
+        except ImportError:
+            pass
+        console.print("  On your phone: open that link, sign in, then Add to Home Screen.")
+        console.print("  The mic works there. Keep this window open; Ctrl+C closes the tunnel.")
+        console.print(f"  [{DIM}]" + ("This address is permanent." if permanent
+                                      else "The address changes every time the tunnel restarts.") + "[/]\n")
+
+    if host:
+        console.print(f"\n  [{DIM}]Opening your permanent tunnel ({host})…[/]")
+        cmd = [exe, "tunnel", "--no-autoupdate", "--config", NAMED_CONFIG, "run"]
+    else:
+        console.print(f"\n  [{DIM}]Opening a secure tunnel to this PC (port {port})…[/]")
+        cmd = [exe, "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding="utf-8", errors="replace")
     url = ""
     try:
         for line in proc.stdout:
             if not url:
-                m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
-                if m:
-                    url = m.group(0)
-                    with open(tunnel_file, "w", encoding="utf-8") as f:
-                        f.write(url)
-                    console.print(f"\n  [green]✓[/] Rubiks is live at  [bold]{url}[/]\n")
-                    try:
-                        import qrcode
-
-                        qr = qrcode.QRCode(border=1)
-                        qr.add_data(url)
-                        qr.print_ascii(invert=True)
-                    except ImportError:
-                        pass
-                    console.print("  On your phone: open that link, sign in, then Add to Home Screen.")
-                    console.print("  The mic works there. Keep this window open; Ctrl+C closes the tunnel.")
-                    console.print(f"  [{DIM}]The address changes every time the tunnel restarts.[/]\n")
+                if host:
+                    # A named tunnel never prints a URL; it is live once a connection registers.
+                    if "Registered tunnel connection" in line or "Connection " in line:
+                        url = f"https://{host}"
+                        announce(url, True)
+                else:
+                    m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+                    if m:
+                        url = m.group(0)
+                        announce(url, False)
             elif "ERR" in line and "failed" in line.lower():
                 console.print(f"  [{DIM}]{line.strip()[:160]}[/]")
         proc.wait()
@@ -723,6 +801,8 @@ def main(argv=None):
     s.add_argument("--port", type=int, default=int(os.environ.get("RUBIKS_PORT", "7575")))
     sub.add_parser("pair", help="link for your phone")
     sub.add_parser("tunnel", help="secure https link for your phone, from anywhere (mic + app install)")
+    ts = sub.add_parser("tunnel-setup", help="one-time: a permanent address on your own domain")
+    ts.add_argument("hostname", nargs="?", help="e.g. rubiks.yourdomain.com")
     sub.add_parser("invite", help="create a teammate invite (owner)")
     sub.add_parser("key", help="add a Gemini API key (owner)")
     sub.add_parser("login", help="sign the CLI in")
@@ -732,7 +812,7 @@ def main(argv=None):
 
     handlers = {
         None: cmd_chat, "chat": cmd_chat, "ask": cmd_ask, "task": cmd_task, "status": cmd_status, "audit": cmd_audit,
-        "serve": cmd_serve, "pair": cmd_pair, "tunnel": cmd_tunnel, "invite": cmd_invite, "key": cmd_key, "login": cmd_login,
+        "serve": cmd_serve, "pair": cmd_pair, "tunnel": cmd_tunnel, "tunnel-setup": cmd_tunnel_setup, "invite": cmd_invite, "key": cmd_key, "login": cmd_login,
         "logout": cmd_logout, "voice": cmd_voice,
     }
     try:
