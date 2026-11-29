@@ -15,7 +15,7 @@ start "Rubiks server" /min cmd /c "python server.py --lan > "%LOGDIR%\server.log
 
 for /l %%i in (1,1,30) do (
   curl.exe -s -m 2 -o nul http://127.0.0.1:7575/api/health && goto :check_tunnel
-  timeout /t 2 /nobreak >nul
+  ping -n 3 127.0.0.1 >nul
 )
 echo Server did not start. See "%LOGDIR%\server.log".
 exit /b 1
@@ -33,7 +33,7 @@ rem The address changes every restart, so drop the current one on the Desktop.
 :show_link
 for /l %%i in (1,1,20) do (
   if exist "%LOGDIR%\tunnel_url.txt" goto :write_link
-  timeout /t 2 /nobreak >nul
+  ping -n 3 127.0.0.1 >nul
 )
 exit /b 0
 
