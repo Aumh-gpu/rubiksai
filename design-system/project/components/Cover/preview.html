@@ -1,0 +1,83 @@
+<!-- @dsCard height=288 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background-color: var(--bg, #070708);
+    background-image:
+      radial-gradient(900px 520px at 6% -25%, rgba(255,255,255,.08), transparent 60%),
+      radial-gradient(700px 520px at 106% 120%, rgba(196,202,216,.06), transparent 55%);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  svg { display: block; width: 960px; height: 288px; }
+  .ink   { fill: var(--ink, #f5f5f7); }
+  .soft  { fill: var(--ink-soft, #a1a1a6); }
+  .ok    { fill: var(--ok, #8ad1a4); }
+  .danger{ fill: var(--danger, #ff8a7d); }
+  .pane  { fill: var(--glass, rgba(255,255,255,.07)); }
+  .rim   { fill: none; stroke: var(--rim-1, rgba(255,255,255,.42)); stroke-width: 1; }
+  .name  { fill: var(--ink, #f5f5f7); font-family: var(--font-display, Georgia, serif); font-size: 64px; }
+  .tag   { fill: var(--ink-soft, #a1a1a6); font-family: var(--font-text, system-ui, sans-serif); font-size: 13px; }
+</style>
+</head>
+<body>
+<!--
+  blocks: ink + ink-soft tiles, 80px square on an 8px (s2) gutter, 3x3 = 264px; ok and danger as 10px status dots only (state colours stay small).
+  arrangement: one slab — the glass bar — crossing the mark horizontally, bleeding off the right edge; name in the left zone, nothing past x=480.
+  pattern: literal motif. The 3x3 cube IS the brand, and the row that is specifically this one — the bar over the mark is the product in a single picture.
+  scales: tiles rx=radius-md 14, bar rx=radius-bar 22, gutter s2 8, bar height 58 = the shipping top bar.
+-->
+<svg viewBox="0 0 960 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rubiks Liquid Glass">
+  <defs>
+    <!-- everything the bar crosses is redrawn inside it, pulled outward at the rim -->
+    <clipPath id="bar"><rect x="496" y="115" width="448" height="58" rx="22"/></clipPath>
+    <clipPath id="mark"><rect x="600" y="12" width="264" height="264"/></clipPath>
+  </defs>
+
+  <!-- the mark: 3x3, centre tile lit -->
+  <g clip-path="url(#mark)">
+    <g class="soft">
+      <rect x="600" y="12"  width="80" height="80" rx="14"/>
+      <rect x="688" y="12"  width="80" height="80" rx="14"/>
+      <rect x="776" y="12"  width="80" height="80" rx="14"/>
+      <rect x="600" y="100" width="80" height="80" rx="14"/>
+      <rect x="776" y="100" width="80" height="80" rx="14"/>
+      <rect x="600" y="188" width="80" height="80" rx="14"/>
+      <rect x="688" y="188" width="80" height="80" rx="14"/>
+      <rect x="776" y="188" width="80" height="80" rx="14"/>
+    </g>
+    <rect class="ink" x="688" y="100" width="80" height="80" rx="14"/>
+  </g>
+
+  <!-- the bar: clear fill, the mark bent inside it, bright rim -->
+  <rect class="pane" x="496" y="115" width="448" height="58" rx="22"/>
+  <g clip-path="url(#bar)" opacity=".92">
+    <g clip-path="url(#mark)">
+      <!-- same tiles, scaled 1.045 about the bar's centre line: the lens pull -->
+      <g transform="translate(-32.4 -6.6) scale(1.045)">
+        <g class="soft">
+          <rect x="600" y="12"  width="80" height="80" rx="14"/>
+          <rect x="776" y="12"  width="80" height="80" rx="14"/>
+          <rect x="600" y="100" width="80" height="80" rx="14"/>
+          <rect x="776" y="100" width="80" height="80" rx="14"/>
+          <rect x="600" y="188" width="80" height="80" rx="14"/>
+          <rect x="776" y="188" width="80" height="80" rx="14"/>
+        </g>
+        <rect class="ink" x="688" y="100" width="80" height="80" rx="14"/>
+      </g>
+    </g>
+    <!-- status dots live on the bar, the only colour in the system -->
+    <circle class="ok" cx="524" cy="144" r="5"/>
+    <circle class="danger" cx="546" cy="144" r="5"/>
+  </g>
+  <rect class="rim" x="496.5" y="115.5" width="447" height="57" rx="21.5"/>
+
+  <text class="name" x="56" y="176">Rubiks</text>
+  <text class="name" x="56" y="237">Liquid Glass</text>
+  <text class="tag"  x="58" y="262">Glass on chrome, never on content.</text>
+</svg>
+</body>
+</html>

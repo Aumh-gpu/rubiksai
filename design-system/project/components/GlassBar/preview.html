@@ -1,0 +1,234 @@
+<!-- @dsCard group="Material" height=320 subtitle="Clear glass with edge refraction and chromatic dispersion" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--font-text, system-ui, sans-serif);
+    color: var(--ink, #f5f5f7);
+    background-color: var(--bg, #070708);
+    /* Glass over a flat colour renders as grey. Give it something to bend. */
+    background-image:
+      radial-gradient(900px 500px at 8% -20%, rgba(255,255,255,.10), transparent 60%),
+      radial-gradient(700px 500px at 108% 115%, rgba(196,202,216,.07), transparent 55%);
+    overflow: hidden;
+  }
+  .stage { position: relative; height: 100%; display: grid; place-items: center; }
+
+  /* The content the glass has to refract. */
+  .behind {
+    position: absolute; inset: 0; padding: 14px 20px;
+    display: grid; align-content: start; gap: 6px;
+    font-weight: 700; font-size: 19px; letter-spacing: .01em;
+    white-space: nowrap; user-select: none;
+    animation: drift 14s linear infinite alternate;
+  }
+  .behind span { opacity: .92; }
+  .behind span:nth-child(even) { color: var(--ink-soft, #a1a1a6); }
+  @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-96px); } }
+  @media (prefers-reduced-motion: reduce) { .behind { animation: none; } }
+
+  /* ---- the material ---- */
+  .glass {
+    position: relative; isolation: isolate; z-index: 2;
+    width: min(560px, calc(100% - 48px));
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 8px 0 18px; min-height: 58px;
+    border-radius: var(--radius-bar, 22px);
+    background-color: var(--glass, rgba(255,255,255,.07));
+    -webkit-backdrop-filter: saturate(180%) contrast(104%) blur(0px);
+    backdrop-filter: saturate(180%) contrast(104%) blur(0px);
+    border: 1px solid var(--glass-hairline, rgba(255,255,255,.075));
+    box-shadow:
+      var(--edge-glass, inset 0 .5px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08)),
+      var(--elevation-glass, 0 1px 3px rgba(0,0,0,.4), 0 10px 34px rgba(0,0,0,.55));
+  }
+  .glass.is-refracting { background-color: var(--glass-refracting, rgba(255,255,255,.05)); }
+
+  /* sheen: bent light across the face */
+  .glass::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg,
+      rgba(255,255,255,var(--sheen-dark, .18)) 0%,
+      rgba(255,255,255,calc(var(--sheen-dark, .18) * .2)) 34%,
+      transparent 62%);
+  }
+  /* rim: uneven bevel, bright upper-left, dim at 45%, lifting again lower-right */
+  .glass::before {
+    content: ""; position: absolute; inset: -1px; z-index: 1;
+    border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(135deg,
+      var(--rim-1, rgba(255,255,255,.42)) 0%,
+      var(--rim-2, rgba(255,255,255,.06)) 45%,
+      var(--rim-3, rgba(255,255,255,.20)) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .cube { width: 20px; height: 20px; display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; flex: none; }
+  .cube i { border-radius: 2.5px; background: rgba(255,255,255,.22); }
+  .cube i:nth-child(5) { background: var(--ink, #f5f5f7); }
+  .name { font-family: var(--font-display, Georgia, serif); font-size: 25px; letter-spacing: -.01em; }
+  .pill {
+    margin-left: auto; font-family: var(--font-mono, monospace);
+    font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--ink-soft, #a1a1a6);
+    padding: 7px 11px; border-radius: 99px;
+    border: 1px solid var(--glass-hairline, rgba(255,255,255,.075));
+  }
+  .note {
+    position: absolute; left: 0; right: 0; bottom: 10px; text-align: center;
+    font-family: var(--font-mono, monospace); font-size: 10.5px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-soft, #a1a1a6); opacity: .75; z-index: 3;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="behind" aria-hidden="true">
+    <span>HHHH refraction bends what passes under the rim HHHH</span>
+    <span>IIIIII letters stretch and compress at the edge IIIIII</span>
+    <span>MMMM red green and blue bend by different amounts MMMM</span>
+    <span>HHHH that difference is the rainbow at the edge HHHH</span>
+    <span>IIIIII the middle of the pane stays undistorted IIIIII</span>
+    <span>MMMM no blur anywhere: this is clear glass MMMM</span>
+    <span>HHHH the tint is seven percent white HHHH</span>
+    <span>IIIIII the rim is what sells it IIIIII</span>
+  </div>
+
+  <header class="glass glass-clear" data-refract="1.5" data-refract-bezel="18"
+          data-refract-blur="0" data-refract-dispersion="0.11">
+    <span class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="name">Rubiks</span>
+    <span class="pill">Ready</span>
+  </header>
+
+  <p class="note" id="note">Chromium: live bend · Safari / Firefox: rim + sheen only</p>
+</div>
+
+<script>
+/* Compact refraction: paints a displacement map that samples further inward inside a
+   rim band, then uses it as a backdrop-filter. Red, green and blue are displaced by
+   slightly different amounts, which is the colour fringing at the edge.
+   Full version: xenitV1/liquid-glass-skill (MIT). */
+(function () {
+  var SVG = 'http://www.w3.org/2000/svg';
+
+  function isChromium() {
+    var b = navigator.userAgentData && navigator.userAgentData.brands;
+    if (b && b.some(function (x) { return /Chromium/.test(x.brand); })) return true;
+    return /Chrome\/\d+/.test(navigator.userAgent) && !/Firefox|FxiOS|EdgiOS|CriOS/.test(navigator.userAgent);
+  }
+  var able = isChromium()
+    && window.CSS && CSS.supports('backdrop-filter', 'url(#a)')
+    && !matchMedia('(prefers-reduced-transparency: reduce)').matches;
+
+  /* Signed distance to a rounded rectangle, plus the outward normal. */
+  function field(x, y, hw, hh, r) {
+    var qx = Math.abs(x) - (hw - r), qy = Math.abs(y) - (hh - r);
+    var sx = x < 0 ? -1 : 1, sy = y < 0 ? -1 : 1;
+    if (qx > 0 && qy > 0) {
+      var len = Math.sqrt(qx * qx + qy * qy) || 1;
+      return { d: len - r, nx: (qx / len) * sx, ny: (qy / len) * sy };
+    }
+    if (qx > qy) return { d: qx - r, nx: sx, ny: 0 };
+    return { d: qy - r, nx: 0, ny: sy };
+  }
+
+  function buildMap(w, h, radius, bezel) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    var hw = w / 2, hh = h / 2;
+    for (var py = 0; py < h; py++) {
+      for (var px = 0; px < w; px++) {
+        var f = field(px + 0.5 - hw, py + 0.5 - hh, hw, hh, radius);
+        var inside = -f.d, vx = 0, vy = 0;
+        if (inside < bezel && inside > -1) {
+          var t = 1 - Math.max(0, inside) / bezel;
+          var m = Math.pow(t * t * (3 - 2 * t), 1.6);   // steep near the outline
+          vx = -f.nx * m; vy = -f.ny * m;               // sample inward
+        }
+        var i = (py * w + px) * 4;
+        d[i] = Math.round(128 + Math.max(-1, Math.min(1, vx)) * 127);
+        d[i + 1] = Math.round(128 + Math.max(-1, Math.min(1, vy)) * 127);
+        d[i + 2] = 128; d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL('image/png');
+  }
+
+  function num(el, name, fallback) {
+    var v = parseFloat(el.getAttribute(name));
+    return isFinite(v) ? v : fallback;
+  }
+
+  function apply(el) {
+    var r = el.getBoundingClientRect();
+    var w = Math.round(r.width), h = Math.round(r.height);
+    if (w < 8 || h < 8) return;
+    var radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+    var strength = Math.max(0, Math.min(2, num(el, 'data-refract', 1)));
+    var bezel = Math.min(num(el, 'data-refract-bezel', Math.max(8, radius * 0.5)), Math.min(w, h) * 0.32);
+    var blur = num(el, 'data-refract-blur', 0);
+    var disp = Math.max(0, Math.min(0.2, num(el, 'data-refract-dispersion', 0.04)));
+    var scale = Math.round(bezel * 1.2 * strength);
+
+    var id = 'lg-' + Math.random().toString(36).slice(2, 9);
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0';
+    var defs = document.createElementNS(SVG, 'defs');
+    var filter = document.createElementNS(SVG, 'filter');
+    filter.setAttribute('id', id);
+    filter.setAttribute('x', '0'); filter.setAttribute('y', '0');
+    filter.setAttribute('width', String(w)); filter.setAttribute('height', String(h));
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+
+    function node(tag, attrs) {
+      var n = document.createElementNS(SVG, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+      filter.appendChild(n);
+    }
+
+    node('feImage', { href: buildMap(w, h, radius, bezel), x: 0, y: 0, width: w, height: h,
+                      preserveAspectRatio: 'none', result: 'raw' });
+    /* Soften the map so corners pull smoothly instead of pinching. */
+    node('feGaussianBlur', { in: 'raw', stdDeviation: Math.max(1.5, bezel * 0.25).toFixed(1), result: 'map' });
+
+    [['r', scale, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+     ['g', scale * (1 - disp), '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+     ['b', scale * (1 - 2 * disp), '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
+    ].forEach(function (ch) {
+      node('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: ch[1].toFixed(2),
+                                  xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' + ch[0] });
+      node('feColorMatrix', { in: 'd' + ch[0], type: 'matrix', values: ch[2], result: ch[0] });
+    });
+    node('feComposite', { in: 'r', in2: 'g', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rg' });
+    node('feComposite', { in: 'rg', in2: 'b', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0 });
+
+    defs.appendChild(filter); svg.appendChild(defs); document.body.appendChild(svg);
+    var value = 'url(#' + id + ') blur(' + blur + 'px) saturate(170%)';
+    el.style.setProperty('backdrop-filter', value);
+    el.style.setProperty('-webkit-backdrop-filter', value);
+    el.classList.add('is-refracting');
+  }
+
+  var bar = document.querySelector('[data-refract]');
+  if (able && bar) {
+    apply(bar);
+  } else if (!able) {
+    document.getElementById('note').textContent =
+      'This browser cannot bend the backdrop · rim + sheen only';
+  }
+})();
+</script>
+</body>
+</html>
